@@ -1,0 +1,10 @@
+livekit
+livekit-agents 
+livekit-plugins-deepgram 
+livekit-plugins-silero
+livekit-plugins-groq
+# livekit-plugins-elevenlabs
+livekit-plugins-cartesia
+python-dotenv
+pyaudio
+flask
