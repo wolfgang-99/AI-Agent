@@ -2,10 +2,13 @@
 from flask import Flask, jsonify, render_template
 from livekit import api
 import os
+from flask_cors import CORS
 from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__)
+app.config['SECRET_KEY'] = os.getenv('SECRET_KEY')
+CORS(app)
 
 @app.route('/api/token')
 def get_token():
@@ -29,7 +32,7 @@ def get_token():
 
 @app.route('/')
 def home():
-    return render_template('web.html')
+    return render_template('web2.html')
 
 if __name__ == '__main__':
     app.run(port=5000)

@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medical Dictation Service</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/livekit-client/dist/livekit-client.umd.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/7.8.2/docx.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Main Page Content -->
+    <div class="container mx-auto px-4 py-12">
+        <div class="text-center mb-12">
+            <h1 class="text-5xl font-bold text-gray-800 mb-4">Medical Transcription Platform</h1>
+            <p class="text-xl text-gray-600">Professional healthcare documentation solutions</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            <div class="bg-white p-8 rounded-xl shadow-lg hover:shadow-2xl transition-shadow">
+                <div class="text-4xl mb-4">🏥</div>
+                <h3 class="text-2xl font-bold mb-3">Voice Dictation</h3>
+                <p class="text-gray-600">AI-powered voice recognition for accurate medical transcription</p>
+            </div>
+            
+            <div class="bg-white p-8 rounded-xl shadow-lg hover:shadow-2xl transition-shadow">
+                <div class="text-4xl mb-4">📝</div>
+                <h3 class="text-2xl font-bold mb-3">Real-time Reports</h3>
+                <p class="text-gray-600">Instant generation of structured CT and radiology reports</p>
+            </div>
+            
+            <div class="bg-white p-8 rounded-xl shadow-lg hover:shadow-2xl transition-shadow">
+                <div class="text-4xl mb-4">🔒</div>
+                <h3 class="text-2xl font-bold mb-3">HIPAA Compliant</h3>
+                <p class="text-gray-600">Secure and encrypted medical documentation system</p>
+            </div>
+        </div>
+
+        <div class="mt-16 max-w-4xl mx-auto bg-white rounded-2xl shadow-xl p-10">
+            <h2 class="text-3xl font-bold mb-6 text-center">How It Works</h2>
+            <div class="space-y-4 text-gray-700">
+                <div class="flex items-start gap-4">
+                    <span class="bg-indigo-600 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 font-bold">1</span>
+                    <p>Click the dictation button to open the voice assistant</p>
+                </div>
+                <div class="flex items-start gap-4">
+                    <span class="bg-indigo-600 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 font-bold">2</span>
+                    <p>Start dictating your CT report using voice commands</p>
+                </div>
+                <div class="flex items-start gap-4">
+                    <span class="bg-indigo-600 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 font-bold">3</span>
+                    <p>Review and edit the transcribed report in real-time</p>
+                </div>
+                <div class="flex items-start gap-4">
+                    <span class="bg-indigo-600 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 font-bold">4</span>
+                    <p>Export your final report as TXT or DOCX</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Service Button -->
+    <button id="openModalBtn" class="fixed bottom-8 right-8 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-full w-16 h-16 shadow-2xl hover:shadow-3xl hover:scale-110 transition-all duration-300 flex items-center justify-center z-40">
+        <span class="text-3xl">🎤</span>
+    </button>
+
+    <!-- Floating Modal -->
+    <div id="dictationModal" class="hidden fixed inset-0 z-50 overflow-y-auto">
+        <!-- Backdrop -->
+        <div class="fixed inset-0 bg-black bg-opacity-50 transition-opacity"></div>
+
+        <!-- Modal Container -->
+        <div class="relative min-h-screen flex items-center justify-center p-4">
+            <div class="relative bg-white rounded-2xl shadow-2xl max-w-7xl w-full max-h-[90vh] overflow-hidden">
+                <!-- Header -->
+                <div class="bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-6">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h2 class="text-3xl font-bold">🏥 CT Report Dictation Assistant</h2>
+                            <p class="text-indigo-100 mt-1">Professional Voice-Activated Medical Transcription</p>
+                        </div>
+                        <button id="closeModalBtn" class="text-white hover:text-gray-200 text-3xl font-bold">&times;</button>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="overflow-y-auto max-h-[calc(90vh-100px)]">
+                    <div class="grid lg:grid-cols-2 gap-6 p-6">
+                        <!-- Left Panel -->
+                        <div class="space-y-6">
+                            <!-- Controls -->
+                            <div class="bg-gray-50 rounded-xl p-6 shadow-md">
+                                <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                                    🎛️ Controls
+                                </h3>
+                                <div class="flex gap-3 mb-4">
+                                    <button id="connectBtn" class="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white py-3 px-6 rounded-lg font-bold hover:from-green-600 hover:to-emerald-600 transition-all">
+                                        🎤 START
+                                    </button>
+                                    <button id="disconnectBtn" class="flex-1 bg-gradient-to-r from-red-500 to-pink-500 text-white py-3 px-6 rounded-lg font-bold hover:from-red-600 hover:to-pink-600 transition-all" disabled>
+                                        ⏹️ STOP
+                                    </button>
+                                </div>
+                                <div id="status" class="text-center py-3 px-4 bg-blue-100 text-blue-800 rounded-lg font-bold">
+                                    ⚪ Ready to connect
+                                </div>
+                            </div>
+
+                            <!-- Voice Volume -->
+                            <div class="bg-gray-50 rounded-xl p-6 shadow-md">
+                                <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                                    🎙️ Voice Level
+                                </h3>
+                                <div class="space-y-4">
+                                    <div class="h-14 bg-gray-200 rounded-lg overflow-hidden relative">
+                                        <div id="volumeBar" class="h-full bg-gradient-to-r from-green-500 via-yellow-400 to-red-500 transition-all duration-100 flex items-center justify-end px-3">
+                                            <span id="volumeText" class="text-white font-bold"></span>
+                                        </div>
+                                    </div>
+                                    <div id="volumeLevel" class="text-center text-gray-600 font-medium">Speak to see levels</div>
+                                    <canvas id="waveform" class="w-full h-32 bg-gray-800 rounded-lg"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Commands -->
+                            <div class="bg-gray-50 rounded-xl p-6 shadow-md">
+                                <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                                    📝 Voice Commands
+                                </h3>
+                                <ul class="space-y-2">
+                                    <li class="bg-white p-3 rounded-lg border-l-4 border-indigo-600">
+                                        <strong class="text-indigo-600">"Start dictation"</strong> - Begin recording
+                                    </li>
+                                    <li class="bg-white p-3 rounded-lg border-l-4 border-indigo-600">
+                                        <strong class="text-indigo-600">"Stop dictation"</strong> - Pause recording
+                                    </li>
+                                    <li class="bg-white p-3 rounded-lg border-l-4 border-indigo-600">
+                                        <strong class="text-indigo-600">"New section findings"</strong> - New section
+                                    </li>
+                                    <li class="bg-white p-3 rounded-lg border-l-4 border-indigo-600">
+                                        <strong class="text-indigo-600">"Delete last sentence"</strong> - Remove last
+                                    </li>
+                                    <li class="bg-white p-3 rounded-lg border-l-4 border-indigo-600">
+                                        <strong class="text-indigo-600">"Finalize report"</strong> - Complete report
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Activity Log -->
+                            <div class="bg-gray-50 rounded-xl p-6 shadow-md">
+                                <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                                    📋 Activity Log
+                                </h3>
+                                <div id="activityLog" class="bg-gray-900 text-gray-100 rounded-lg p-4 max-h-48 overflow-y-auto font-mono text-sm"></div>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel -->
+                        <div class="space-y-6">
+                            <!-- Report Display -->
+                            <div class="bg-gray-50 rounded-xl p-6 shadow-md flex-1">
+                                <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                                    📄 Current Report
+                                </h3>
+                                <div id="reportDisplay" class="bg-white border-2 border-gray-200 rounded-lg p-5 min-h-[400px] max-h-[500px] overflow-y-auto font-mono text-sm leading-relaxed whitespace-pre-wrap">
+                                </div>
+                            </div>
+
+                            <!-- Actions -->
+                            <div class="bg-gray-50 rounded-xl p-6 shadow-md">
+                                <h3 class="text-xl font-bold mb-4 flex items-center gap-2">
+                                    💾 Actions
+                                </h3>
+                                <div class="grid grid-cols-3 gap-3">
+                                    <button onclick="clearReport()" class="bg-yellow-500 text-white py-3 px-4 rounded-lg font-bold hover:bg-yellow-600 transition-all">
+                                        🗑️ Clear
+                                    </button>
+                                    <button onclick="saveAsText()" class="bg-green-600 text-white py-3 px-4 rounded-lg font-bold hover:bg-green-700 transition-all">
+                                        💾 TXT
+                                    </button>
+                                    <button onclick="saveAsWord()" class="bg-blue-700 text-white py-3 px-4 rounded-lg font-bold hover:bg-blue-800 transition-all">
+                                        📝 DOCX
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const { Room, RoomEvent, Track } = LivekitClient;
+        
+        let room = null;
+        let audioContext = null;
+        let analyser = null;
+        let microphone = null;
+        let animationId = null;
+
+        // Modal controls
+        const openModalBtn = document.getElementById('openModalBtn');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const dictationModal = document.getElementById('dictationModal');
+
+        openModalBtn.onclick = () => {
+            dictationModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        };
+
+        closeModalBtn.onclick = () => {
+            dictationModal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        };
+
+        // Close on backdrop click
+        dictationModal.onclick = (e) => {
+            if (e.target === dictationModal) {
+                dictationModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+        };
+
+        // Elements
+        const connectBtn = document.getElementById('connectBtn');
+        const disconnectBtn = document.getElementById('disconnectBtn');
+        const statusDiv = document.getElementById('status');
+        const reportDisplay = document.getElementById('reportDisplay');
+        const activityLog = document.getElementById('activityLog');
+        const volumeBar = document.getElementById('volumeBar');
+        const volumeText = document.getElementById('volumeText');
+        const volumeLevel = document.getElementById('volumeLevel');
+        const waveform = document.getElementById('waveform');
+        const waveformCtx = waveform.getContext('2d');
+
+        // Set canvas size
+        waveform.width = waveform.offsetWidth;
+        waveform.height = 128;
+
+        // Set placeholder text
+        reportDisplay.innerHTML = '<span class="text-gray-400">Your dictated CT report will appear here...\n\nAfter clicking START:\n1. Say "Start dictation" to begin recording\n2. Dictate your report naturally\n3. Say "Stop dictation" to pause\n4. Say "Finalize report" when done</span>';
+
+        // Log function
+        function addLog(message) {
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'py-1 border-b border-gray-700';
+            entry.innerHTML = `<span class="text-gray-400">[${time}]</span> ${message}`;
+            activityLog.insertBefore(entry, activityLog.firstChild);
+            
+            while (activityLog.children.length > 20) {
+                activityLog.removeChild(activityLog.lastChild);
+            }
+        }
+
+        // Update status
+        function updateStatus(text, color) {
+            statusDiv.textContent = text;
+            const colorClasses = {
+                ready: 'bg-blue-100 text-blue-800',
+                connected: 'bg-green-100 text-green-800',
+                recording: 'bg-yellow-100 text-yellow-800 animate-pulse'
+            };
+            statusDiv.className = `text-center py-3 px-4 rounded-lg font-bold ${colorClasses[color]}`;
+        }
+
+        // Volume visualization
+        function visualizeVolume() {
+            if (!analyser) return;
+
+            const dataArray = new Uint8Array(analyser.frequencyBinCount);
+            analyser.getByteTimeDomainData(dataArray);
+
+            let sum = 0;
+            for (let i = 0; i < dataArray.length; i++) {
+                const normalized = (dataArray[i] - 128) / 128;
+                sum += normalized * normalized;
+            }
+            const volume = Math.sqrt(sum / dataArray.length) * 100;
+
+            volumeBar.style.width = `${Math.min(volume * 2, 100)}%`;
+            volumeText.textContent = `${Math.round(volume)}%`;
+            volumeLevel.textContent = volume > 50 ? '🔊 Good level' : volume > 20 ? '🔉 Speak louder' : '🔈 Too quiet';
+
+            waveformCtx.fillStyle = '#1f2937';
+            waveformCtx.fillRect(0, 0, waveform.width, waveform.height);
+
+            waveformCtx.lineWidth = 2;
+            waveformCtx.strokeStyle = '#10b981';
+            waveformCtx.beginPath();
+
+            const sliceWidth = waveform.width / dataArray.length;
+            let x = 0;
+
+            for (let i = 0; i < dataArray.length; i++) {
+                const v = dataArray[i] / 128.0;
+                const y = v * waveform.height / 2;
+
+                if (i === 0) {
+                    waveformCtx.moveTo(x, y);
+                } else {
+                    waveformCtx.lineTo(x, y);
+                }
+
+                x += sliceWidth;
+            }
+
+            waveformCtx.lineTo(waveform.width, waveform.height / 2);
+            waveformCtx.stroke();
+
+            animationId = requestAnimationFrame(visualizeVolume);
+        }
+
+        let reportLines = [];
+        let isDictating = false;
+
+        function updateReportDisplay() {
+            reportDisplay.textContent = reportLines.join('\n');
+            reportDisplay.scrollTop = reportDisplay.scrollHeight;
+        }
+
+        connectBtn.onclick = async () => {
+            try {
+                addLog('🔄 Connecting to server...');
+                
+                const response = await fetch('http://localhost:5000/api/token');
+                const { url, token } = await response.json();
+
+                room = new Room();
+                
+                room.on(RoomEvent.ParticipantConnected, (participant) => {
+                    addLog(`✅ Agent joined: ${participant.identity}`);
+                });
+
+                room.on(RoomEvent.TrackSubscribed, (track, publication, participant) => {
+                    if (track.kind === Track.Kind.Audio) {
+                        addLog(`🔊 Receiving audio from ${participant.identity}`);
+                        const audioElement = track.attach();
+                        document.body.appendChild(audioElement);
+                    }
+                });
+
+                room.on(RoomEvent.DataReceived, (payload, participant, kind) => {
+                    try {
+                        const decoder = new TextDecoder();
+                        const data = JSON.parse(decoder.decode(payload));
+                        
+                        switch(data.type) {
+                            case 'transcription':
+                                addLog(`🎤 Heard: "${data.text}"`);
+                                break;
+                                
+                            case 'status':
+                                addLog(`ℹ️ ${data.message}`);
+                                isDictating = data.isDictating;
+                                if (isDictating) {
+                                    updateStatus('🔴 RECORDING - Dictating in progress...', 'recording');
+                                } else {
+                                    updateStatus('🟡 Paused - Say "Start dictation" to resume', 'connected');
+                                }
+                                break;
+                                
+                            case 'new_section':
+                                reportLines.push('');
+                                reportLines.push('');
+                                reportLines.push(`${data.section}:`);
+                                updateReportDisplay();
+                                addLog(`📋 New section: ${data.section}`);
+                                break;
+                                
+                            case 'dictation':
+                                reportLines.push(data.text);
+                                updateReportDisplay();
+                                addLog(`📝 Recorded`);
+                                break;
+                                
+                            case 'delete_last':
+                                if (reportLines.length > 0) {
+                                    const deleted = reportLines.pop();
+                                    updateReportDisplay();
+                                    addLog(`🗑️ Deleted: "${deleted}"`);
+                                }
+                                break;
+                                
+                            case 'finalize':
+                                reportLines.push('');
+                                reportLines.push('');
+                                reportLines.push(`[REPORT FINALIZED - ${new Date().toLocaleString()}]`);
+                                updateReportDisplay();
+                                addLog(`✅ Report finalized!`);
+                                updateStatus('✅ Report Complete', 'connected');
+                                break;
+                        }
+                    } catch (error) {
+                        addLog(`❌ Error: ${error.message}`);
+                    }
+                });
+
+                await room.connect(url, token);
+                updateStatus('🟢 Connected to room', 'connected');
+                addLog('✅ Connected successfully');
+
+                await room.localParticipant.setMicrophoneEnabled(true);
+                updateStatus('🎤 Microphone active - Say "Start dictation"', 'connected');
+                addLog('🎤 Microphone enabled - Agent listening');
+
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                audioContext = new AudioContext();
+                analyser = audioContext.createAnalyser();
+                microphone = audioContext.createMediaStreamSource(stream);
+                microphone.connect(analyser);
+                analyser.fftSize = 2048;
+                visualizeVolume();
+
+                connectBtn.disabled = true;
+                disconnectBtn.disabled = false;
+
+            } catch (error) {
+                addLog(`❌ Error: ${error.message}`);
+                updateStatus('❌ Connection failed', 'ready');
+            }
+        };
+
+        disconnectBtn.onclick = () => {
+            if (room) {
+                room.disconnect();
+                updateStatus('⚪ Disconnected', 'ready');
+                addLog('⏹️ Disconnected from room');
+            }
+
+            if (animationId) {
+                cancelAnimationFrame(animationId);
+            }
+
+            if (audioContext) {
+                audioContext.close();
+            }
+
+            connectBtn.disabled = false;
+            disconnectBtn.disabled = true;
+        };
+
+        function clearReport() {
+            if (confirm('Clear the current report?')) {
+                reportLines = [];
+                reportDisplay.innerHTML = '<span class="text-gray-400">Report cleared. Start dictating again...</span>';
+                addLog('🗑️ Report cleared');
+            }
+        }
+
+        function saveAsText() {
+            const text = reportDisplay.textContent;
+            if (!text || text.includes('will appear here')) {
+                alert('No report to save!');
+                return;
+            }
+
+            const blob = new Blob([text], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `CT_Report_${new Date().toISOString().slice(0,10)}.txt`;
+            a.click();
+            URL.revokeObjectURL(url);
+            addLog('💾 Report saved as TXT');
+        }
+
+        async function saveAsWord() {
+            const text = reportDisplay.textContent;
+            if (!text || text.includes('will appear here')) {
+                alert('No report to save!');
+                return;
+            }
+
+            const { Document, Packer, Paragraph, TextRun, HeadingLevel } = docx;
+
+            const doc = new Document({
+                sections: [{
+                    properties: {},
+                    children: [
+                        new Paragraph({
+                            text: "CT RADIOLOGY REPORT",
+                            heading: HeadingLevel.HEADING_1,
+                        }),
+                        new Paragraph({
+                            text: `Date: ${new Date().toLocaleDateString()}`,
+                            spacing: { after: 200 },
+                        }),
+                        ...text.split('\n').map(line => 
+                            new Paragraph({
+                                children: [new TextRun(line)],
+                            })
+                        ),
+                    ],
+                }],
+            });
+
+            const blob = await Packer.toBlob(doc);
+            saveAs(blob, `CT_Report_${new Date().toISOString().slice(0,10)}.docx`);
+            addLog('📝 Report saved as DOCX');
+        }
+    </script>
+</body>
+</html>

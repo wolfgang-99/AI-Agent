@@ -6,5 +6,6 @@ livekit-plugins-groq
 # livekit-plugins-elevenlabs
 livekit-plugins-cartesia
 python-dotenv
-pyaudio
+# pyAudio
 flask
+flask_cors
